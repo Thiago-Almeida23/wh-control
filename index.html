@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Almoxarifado Digital</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS (Excel) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>📦 Almoxarifado Digital</h1>
+    <div id="alert-container"></div>
+  </header>
+
+  <nav>
+    <div class="nav-tabs">
+      <button class="tab active" data-tab="estoque">Estoque</button>
+      <button class="tab" data-tab="movimentacoes">Movimentações</button>
+      <button class="tab" data-tab="graficos">Gráficos</button>
+    </div>
+    <div class="nav-actions">
+      <div class="export-filters">
+        <input type="date" id="export-start" title="Data inicial (opcional)">
+        <input type="date" id="export-end" title="Data final (opcional)">
+        <button id="btn-export" class="btn secondary">📥 Exportar Excel</button>
+      </div>
+      <button id="btn-add" class="btn primary">+ Novo Item</button>
+    </div>
+  </nav>
+
+  <main>
+    <section id="estoque" class="tab-content active">
+      <div class="table-wrapper">
+        <table id="inventory-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Categoria</th>
+              <th>Prateleira</th>
+              <th>Qtd. Atual</th>
+              <th>Mínimo</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="movimentacoes" class="tab-content">
+      <h2>📜 Histórico em Tempo Real</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Data/Hora</th>
+              <th>Item</th>
+              <th>Tipo</th>
+              <th>Qtd.</th>
+              <th>Responsável</th>
+              <th>Observação</th>
+            </tr>
+          </thead>
+          <tbody id="log-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="graficos" class="tab-content">
+      <div class="charts-grid">
+        <div class="chart-box">
+          <h3>📊 Estoque Atual</h3>
+          <canvas id="chart-quantities"></canvas>
+        </div>
+        <div class="chart-box">
+          <h3>🔥 Top 5 Itens Mais Retirados</h3>
+          <canvas id="chart-top-retirados"></canvas>
+        </div>
+        <div class="chart-box" style="grid-column: 1 / -1;">
+          <h3>⚖️ Balanço: Entradas vs Saídas</h3>
+          <canvas id="chart-balanco"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Adicionar/Editar Item -->
+  <div id="item-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" data-close="item-modal">&times;</span>
+      <h2 id="modal-title">Novo Item</h2>
+      <form id="item-form">
+        <input type="hidden" id="item-id">
+        <label>Nome do Item <input type="text" id="item-name" required></label>
+        <label>Categoria <input type="text" id="item-category" required></label>
+        <label>Prateleira <input type="text" id="item-shelf" placeholder="Ex: A-02" required></label>
+        <label>Quantidade Inicial <input type="number" id="item-qty" min="0" value="0" required></label>
+        <label>Estoque Mínimo <input type="number" id="item-min" min="1" value="5" required></label>
+        <button type="submit" class="btn primary">Salvar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Movimentação -->
+  <div id="move-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" data-close="move-modal">&times;</span>
+      <h2>Registrar Movimentação</h2>
+      <form id="move-form">
+        <input type="hidden" id="move-item-id">
+        <label>Tipo
+          <select id="move-type" required>
+            <option value="saida">Retirada</option>
+            <option value="entrada">Entrada</option>
+          </select>
+        </label>
+        <label>Quantidade <input type="number" id="move-qty" min="1" required></label>
+        <label>Responsável <input type="text" id="move-responsavel" placeholder="Nome de quem realizou a ação"></label>
+        <label>Observação <input type="text" id="move-note" placeholder="Ex: Manutenção setor 3"></label>
+        <button type="submit" class="btn primary">Confirmar</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
